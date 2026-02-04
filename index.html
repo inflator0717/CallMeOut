@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call Me Out - 智能虚拟来电助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .phone-mockup {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transition: all 0.5s ease;
+        }
+        
+        .phone-mockup:hover {
+            transform: translateY(-5px);
+        }
+        
+        .phone-front {
+            z-index: 20;
+            transform: scale(1.05);
+        }
+        
+        .phone-back {
+            z-index: 10;
+            transform: scale(0.9) translateX(30%) rotateY(-5deg);
+            opacity: 0.8;
+        }
+        
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(99, 102, 241, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+        
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .scenario-tag {
+            transition: all 0.2s ease;
+        }
+        
+        .scenario-tag:hover {
+            transform: scale(1.05);
+        }
+        
+        .gradient-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .gradient-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px -5px rgba(102, 126, 234, 0.4);
+        }
+        
+        .qr-float {
+            animation: qr-bob 3s ease-in-out infinite;
+        }
+        
+        @keyframes qr-bob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .scroll-indicator {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .app-screenshot {
+            border-radius: 2.5rem;
+            overflow: hidden;
+            border: 8px solid #1f2937;
+            background: #000;
+            position: relative;
+        }
+        
+        .app-screenshot::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40%;
+            height: 25px;
+            background: #000;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            z-index: 30;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800 bg-white overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 top-0 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="phone-call" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <span class="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                        Call Me Out智逃
+                    </span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#features" class="text-gray-600 hover:text-indigo-600 transition-colors font-medium">核心功能</a>
+                    <a href="#scenarios" class="text-gray-600 hover:text-indigo-600 transition-colors font-medium">使用场景</a>
+                    <a href="#team" class="text-gray-600 hover:text-indigo-600 transition-colors font-medium">团队</a>
+                    <a href="#contact" class="text-gray-600 hover:text-indigo-600 transition-colors font-medium">加入体验群</a>
+                </div>
+                <button class="md:hidden text-gray-600" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white/95 backdrop-blur-md border-t">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <a href="#features" class="block px-3 py-2 text-gray-600 hover:text-indigo-600">核心功能</a>
+                <a href="#scenarios" class="block px-3 py-2 text-gray-600 hover:text-indigo-600">使用场景</a>
+                <a href="#team" class="block px-3 py-2 text-gray-600 hover:text-indigo-600">团队</a>
+                <a href="#contact" class="block px-3 py-2 text-gray-600 hover:text-indigo-600">加入体验群</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section - Compact Layout -->
+    <section class="relative min-h-[85vh] flex items-center justify-center overflow-hidden hero-gradient pt-20">
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="absolute -top-40 -right-40 w-80 h-80 bg-purple-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+            <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-indigo-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+                <!-- Text Content - 7 columns -->
+                <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                    <div class="inline-flex items-center px-4 py-2 rounded-full bg-white/80 backdrop-blur-sm border border-indigo-100 text-indigo-600 text-sm font-semibold mb-2 shadow-sm">
+                        <span class="flex h-2 w-2 rounded-full bg-indigo-600 mr-2 animate-pulse"></span>
+                        即将上线 · 敬请期待
+                    </div>
+                    
+                    <h1 class="text-4xl lg:text-6xl font-bold leading-tight">
+                        给你一个<br>
+                        <span class="gradient-text">体面的理由</span>
+                        离开
+                    </h1>
+                    
+                    <p class="text-lg text-gray-600 max-w-lg mx-auto lg:mx-0 leading-relaxed">
+                        当社交纠缠让你感到不适，<span class="font-semibold text-gray-800">Call Me Out</span> 通过智能虚拟来电，让你在不制造冲突的情况下，优雅地撤离任何尴尬场景。
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a href="#contact" class="gradient-btn text-white px-8 py-4 rounded-2xl font-semibold text-lg flex items-center justify-center gap-2 shadow-lg">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                            加入内测体验群
+                        </a>
+                        <a href="#features" class="bg-white text-gray-800 px-8 py-4 rounded-2xl font-semibold text-lg border-2 border-gray-200 hover:border-indigo-300 transition-all flex items-center justify-center gap-2 shadow-sm">
+                            <i data-lucide="play-circle" class="w-5 h-5"></i>
+                            了解功能
+                        </a>
+                    </div>
+
+                    <div class="pt-6 flex items-center justify-center lg:justify-start gap-6 text-sm text-gray-500">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-green-500"></i>
+                            <span>安全可靠</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="zap" class="w-5 h-5 text-yellow-500"></i>
+                            <span>一键触发</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="smartphone" class="w-5 h-5 text-indigo-500"></i>
+                            <span>逼真体验</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Phone Mockup Area - 5 columns, more compact -->
+                <!-- <div class="lg:col-span-5 relative flex justify-center items-center">
+                    <div class="relative w-full max-w-[380px] h-[500px] float-animation"> -->
+                        <!-- Background Phone (Settings Page) -->
+                        <!-- <div class="phone-mockup phone-back absolute top-8 right-0 w-[240px] h-[480px]">
+                            <div class="app-screenshot w-full h-full bg-gray-100">
+                                <img src="right1.png" alt="通话设置" class="w-full h-full object-cover">
+                            </div>
+                        </div> -->
+                        
+                        <!-- Front Phone (Home Page) - Centered and Featured -->
+                        <!-- <div class="phone-mockup phone-front absolute top-0 left-1/2 transform -translate-x-1/2 w-[260px] h-[520px]">
+                            <div class="app-screenshot w-full h-full bg-cyan-50">
+                                <img src="left1.png" alt="Call Me Out 首页" class="w-full h-full object-cover">
+                            </div> -->
+                            <!-- Glow effect -->
+                            <!-- <div class="absolute -inset-4 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-[3rem] blur-2xl -z-10"></div>
+                        </div>
+                    </div>
+                </div> -->
+               <!-- Screenshot Area -->
+<div class="lg:col-span-5 relative flex justify-center items-center">
+    <div class="relative w-full max-w-[480px] h-[520px] float-animation">
+
+        <!-- Left Screenshot -->
+        <div 
+            class="absolute top-12 left-0 w-[220px] h-[460px]
+                   rounded-[2rem] overflow-hidden shadow-xl
+                   transition-all duration-300 cursor-pointer
+                   hover:scale-105 hover:z-40 z-10"
+        >
+            <img 
+                src="right.png"
+                alt="产品页面"
+                class="w-full h-full object-cover"
+            >
+        </div>
+
+
+        <!-- Center Screenshot (Main) -->
+        <div 
+            class="absolute top-0 left-1/2 transform -translate-x-1/2
+                   w-[260px] h-[540px]
+                   rounded-[2rem] overflow-hidden shadow-2xl
+                   transition-all duration-300 cursor-pointer
+                   hover:scale-105 hover:z-40 z-30"
+        >
+            <img 
+                src="left.png"
+                alt="Call Me Out 首页"
+                class="w-full h-full object-cover"
+            >
+
+            <!-- Glow Effect -->
+            <div class="absolute -inset-4 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-[2.5rem] blur-2xl -z-10"></div>
+        </div>
+
+
+        <!-- Right Screenshot -->
+        <div 
+            class="absolute top-12 right-0 w-[220px] h-[460px]
+                   rounded-[2rem] overflow-hidden shadow-xl
+                   transition-all duration-300 cursor-pointer
+                   hover:scale-105 hover:z-40 z-20"
+        >
+            <img 
+                src="center.png"
+                alt="通话设置"
+                class="w-full h-full object-cover"
+            >
+        </div>
+
+    </div>
+</div>
+
+
+    </div>
+</div>
+
+
+                
+            </div>
+        </div>
+        
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 scroll-indicator">
+            <i data-lucide="chevron-down" class="w-6 h-6 text-gray-400"></i>
+        </div>
+    </section>
+
+    <!-- Pain Points Section -->
+    <section class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">你是否遇到过这些场景？</h2>
+                <p class="text-gray-600 text-lg">不想继续纠缠，但又不好意思直接拒绝...</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-orange-50 to-red-50 p-8 hover:shadow-xl transition-all duration-300">
+                    <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-orange-200 rounded-full opacity-50 group-hover:scale-150 transition-transform duration-500"></div>
+                    <div class="relative">
+                        <div class="w-14 h-14 bg-orange-100 rounded-2xl flex items-center justify-center mb-6 text-orange-600">
+                            <i data-lucide="user-x" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">公共场所搭讪</h3>
+                        <p class="text-gray-600 leading-relaxed">在咖啡厅、酒吧或地铁上被陌生人纠缠，直接拒绝担心尴尬或安全风险。</p>
+                    </div>
+                </div>
+                
+                <div class="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-50 to-indigo-50 p-8 hover:shadow-xl transition-all duration-300">
+                    <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-blue-200 rounded-full opacity-50 group-hover:scale-150 transition-transform duration-500"></div>
+                    <div class="relative">
+                        <div class="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center mb-6 text-blue-600">
+                            <i data-lucide="briefcase" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">推销骚扰</h3>
+                        <p class="text-gray-600 leading-relaxed">街头推销、健身房拉客、房产中介纠缠，需要时间脱身但又不想发生冲突。</p>
+                    </div>
+                </div>
+                
+                <div class="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-50 to-pink-50 p-8 hover:shadow-xl transition-all duration-300">
+                    <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-purple-200 rounded-full opacity-50 group-hover:scale-150 transition-transform duration-500"></div>
+                    <div class="relative">
+                        <div class="w-14 h-14 bg-purple-100 rounded-2xl flex items-center justify-center mb-6 text-purple-600">
+                            <i data-lucide="heart-crack" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">相亲/约会</h3>
+                        <p class="text-gray-600 leading-relaxed">相亲对象不合适，约会现场气氛尴尬，需要一个自然的借口提前结束见面。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Features Section -->
+    <section id="features" class="py-24 bg-gray-50 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-white to-gray-50"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-20">
+                <span class="text-indigo-600 font-semibold tracking-wider uppercase text-sm">Core Features</span>
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mt-2 mb-4">两大核心优势</h2>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">不只是简单的虚拟来电，而是真正的智能社交逃离工具</p>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <!-- Feature 1 -->
+                <div class="feature-card bg-white rounded-3xl p-10 shadow-lg border border-gray-100 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-bl-full opacity-50 transition-transform group-hover:scale-110"></div>
+                    
+                    <div class="flex items-start gap-6">
+                        <div class="flex-shrink-0">
+                            <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-white shadow-lg">
+                                <i data-lucide="hand" class="w-8 h-8"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-900 mb-3">隐蔽快捷触发</h3>
+                            <p class="text-gray-600 leading-relaxed mb-4">
+                                通过物理按键组合或隐蔽手势即可触发虚拟来电 + 设置来电延迟，让"救援"来得更自然。
+                            </p>
+                            <ul class="space-y-2 text-sm text-gray-500">
+                                <li class="flex items-center gap-2">
+                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-500"></i>
+                                    支持音量键快捷触发
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-500"></i>
+                                    智能手势识别（敲击两下手机背面）
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="feature-card bg-white rounded-3xl p-10 shadow-lg border border-gray-100 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-100 to-pink-100 rounded-bl-full opacity-50 transition-transform group-hover:scale-110"></div>
+                    
+                    <div class="flex items-start gap-6">
+                        <div class="flex-shrink-0">
+                            <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl flex items-center justify-center text-white shadow-lg">
+                                <i data-lucide="activity" class="w-8 h-8"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-900 mb-3">实时对话监测</h3>
+                            <p class="text-gray-600 leading-relaxed mb-4">
+                               智能监测你的语音回应，通话节奏更可控。App会检测到你已经说完话，才会继续说话。通话流畅自然，毫无破绽。
+                            </p>
+                            <ul class="space-y-2 text-sm text-gray-500">
+                                <li class="flex items-center gap-2">
+                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-500"></i>
+                                    语音识别实时反馈
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <i data-lucide="check-circle" class="w-4 h-4 text-green-500"></i>
+                                    自然停顿与回应
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Features Grid -->
+            <div class="grid md:grid-cols-3 gap-6 mt-12">
+                <div class="bg-white/80 backdrop-blur rounded-2xl p-6 border border-gray-100 hover:shadow-md transition-all">
+                    <i data-lucide="users" class="w-8 h-8 text-indigo-600 mb-3"></i>
+                    <h4 class="font-bold text-gray-900 mb-2">多角色剧本</h4>
+                    <p class="text-sm text-gray-600">家人、同事、朋友等多种来电身份，剧情简介清晰，随时切换。</p>
+                </div>
+                <div class="bg-white/80 backdrop-blur rounded-2xl p-6 border border-gray-100 hover:shadow-md transition-all">
+                    <i data-lucide="timer" class="w-8 h-8 text-indigo-600 mb-3"></i>
+                    <h4 class="font-bold text-gray-900 mb-2">来电延迟时间设定</h4>
+                    <p class="text-sm text-gray-600">支持来电延迟时间设置，让操作更隐蔽，来电更真实。</p>
+                </div>
+                <div class="bg-white/80 backdrop-blur rounded-2xl p-6 border border-gray-100 hover:shadow-md transition-all">
+                    <i data-lucide="smartphone" class="w-8 h-8 text-indigo-600 mb-3"></i>
+                    <h4 class="font-bold text-gray-900 mb-2">逼真界面</h4>
+                    <p class="text-sm text-gray-600">完美还原系统原生来电界面，包括来电铃声、滑动接听、通话界面。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">三步搞定，优雅脱身</h2>
+                <p class="text-gray-600">从准备到撤离，全程无需焦虑</p>
+            </div>
+            
+            <div class="relative">
+                <!-- Connection Line -->
+                <div class="absolute top-1/2 left-0 w-full h-1 bg-gradient-to-r from-indigo-200 via-purple-200 to-indigo-200 hidden lg:block -translate-y-1/2"></div>
+                
+                <div class="grid md:grid-cols-3 gap-8 relative">
+                    <div class="relative bg-white p-8 rounded-3xl border-2 border-indigo-50 hover:border-indigo-200 transition-all text-center group">
+                        <div class="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold mx-auto mb-6 shadow-lg group-hover:scale-110 transition-transform">1</div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">设置剧本</h3>
+                        <p class="text-gray-600">选择来电剧情卡片（工作/家人/好友），设置来电名称和等待时间。</p>
+                    </div>
+                    
+                    <div class="relative bg-white p-8 rounded-3xl border-2 border-indigo-50 hover:border-indigo-200 transition-all text-center group">
+                        <div class="w-16 h-16 bg-purple-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold mx-auto mb-6 shadow-lg group-hover:scale-110 transition-transform">2</div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">一键触发</h3>
+                        <p class="text-gray-600">遇到纠缠时，通过按键或手势隐蔽触发，手机立即响起逼真来电。</p>
+                    </div>
+                    
+                    <div class="relative bg-white p-8 rounded-3xl border-2 border-indigo-50 hover:border-indigo-200 transition-all text-center group">
+                        <div class="w-16 h-16 bg-pink-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold mx-auto mb-6 shadow-lg group-hover:scale-110 transition-transform">3</div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3">自然撤离</h3>
+                        <p class="text-gray-600">接听后跟随App对话，以"有急事"为由体面离开，毫无破绽。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scenarios Gallery -->
+    <section id="scenarios" class="py-24 bg-gray-900 text-white relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%239C92AC\' fill-opacity=\'0.05\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')]"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">适用场景</h2>
+                <p class="text-gray-400">随时随地，给你安全感</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="scenario-tag group relative overflow-hidden rounded-2xl aspect-square cursor-pointer">
+                    <div class="absolute inset-0 bg-gradient-to-br from-indigo-600/90 to-purple-600/90 opacity-90 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                        <i data-lucide="coffee" class="w-12 h-12 mb-4 opacity-80"></i>
+                        <h3 class="text-xl font-bold mb-2">咖啡厅搭讪</h3>
+                        <p class="text-sm text-gray-200 opacity-0 group-hover:opacity-100 transition-opacity">"不好意思，我接个电话"</p>
+                    </div>
+                </div>
+                
+                <div class="scenario-tag group relative overflow-hidden rounded-2xl aspect-square cursor-pointer">
+                    <div class="absolute inset-0 bg-gradient-to-br from-purple-600/90 to-pink-600/90 opacity-90 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                        <i data-lucide="store" class="w-12 h-12 mb-4 opacity-80"></i>
+                        <h3 class="text-xl font-bold mb-2">街头推销</h3>
+                        <p class="text-sm text-gray-200 opacity-0 group-hover:opacity-100 transition-opacity">"老板找我，我得先走了"</p>
+                    </div>
+                </div>
+                
+                <div class="scenario-tag group relative overflow-hidden rounded-2xl aspect-square cursor-pointer">
+                    <div class="absolute inset-0 bg-gradient-to-br from-pink-600/90 to-red-600/90 opacity-90 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                        <i data-lucide="heart" class="w-12 h-12 mb-4 opacity-80"></i>
+                        <h3 class="text-xl font-bold mb-2">尴尬约会</h3>
+                        <p class="text-sm text-gray-200 opacity-0 group-hover:opacity-100 transition-opacity">"家里突然有急事"</p>
+                    </div>
+                </div>
+                
+                <div class="scenario-tag group relative overflow-hidden rounded-2xl aspect-square cursor-pointer">
+                    <div class="absolute inset-0 bg-gradient-to-br from-blue-600/90 to-indigo-600/90 opacity-90 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                        <i data-lucide="train" class="w-12 h-12 mb-4 opacity-8_0"></i>
+                        <h3 class="text-xl font-bold mb-2">公共交通</h3>
+                        <p class="text-sm text-gray-200 opacity-0 group-hover:opacity-100 transition-opacity">"我到站了，先接电话"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section id="team" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">项目团队</h2>
+                <p class="text-gray-600">我们团队因一场黑客松比赛而聚集，成员来自不同背景，志同道合。我们始终关注用户的真实使用场景和痛点。我们不认为“普通”“标准”“大多数”可以代表全部，在AI降低技术门槛的时代，我们想从不同视角出发，关注所谓的“少数”，让科技更具温度与关怀。</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+                <div class="text-center group">
+                    <div class="relative inline-block mb-4">
+                        <div class="w-32 h-32 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-xl group-hover:scale-105 transition-transform">
+                            何
+                        </div>
+                        <div class="absolute -bottom-2 -right-2 bg-white p-2 rounded-full shadow-lg">
+                            <i data-lucide="user-cog" class="w-5 h-5 text-indigo-600"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">何雨</h3>
+                    <p class="text-indigo-600 font-medium mb-2">产品负责人</p>
+                </div>
+                
+                <div class="text-center group">
+                    <div class="relative inline-block mb-4">
+                        <div class="w-32 h-32 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-xl group-hover:scale-105 transition-transform">
+                            条
+                        </div>
+                        <div class="absolute -bottom-2 -right-2 bg-white p-2 rounded-full shadow-lg">
+                            <i data-lucide="code-2" class="w-5 h-5 text-purple-600"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">条条</h3>
+                    <p class="text-purple-600 font-medium mb-2">技术开发</p>
+                </div>
+                
+                <div class="text-center group">
+                    <div class="relative inline-block mb-4">
+                        <div class="w-32 h-32 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-xl group-hover:scale-105 transition-transform">
+                            羊
+                        </div>
+                        <div class="absolute -bottom-2 -right-2 bg-white p-2 rounded-full shadow-lg">
+                            <i data-lucide="palette" class="w-5 h-5 text-pink-600"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">山羊</h3>
+                    <p class="text-pink-600 font-medium mb-2">UI设计</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA / Contact Section -->
+    <section id="contact" class="py-24 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 text-white relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\'100\' height=\'100\' viewBox=\'0 0 100 100\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z\' fill=\'%23ffffff\' fill-opacity=\'0.1\' fill-rule=\'evenodd\'/%3E%3C/svg%3E')]"></div>
+        
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <div class="inline-block mb-6 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full text-sm font-medium border border-white/30">
+                🚀 开发进度 80% · 即将上线
+            </div>
+            
+            <h2 class="text-4xl md:text-6xl font-bold mb-6">准备好体面地<br>说"再见"了吗？</h2>
+            <p class="text-xl md:text-2xl text-indigo-100 mb-12 max-w-2xl mx-auto">
+                加入我们的内测体验群，成为首批用户，<br>
+                获取上线第一手资讯
+            </p>
+            
+            <div class="grid md:grid-cols-2 gap-8 items-center max-w-3xl mx-auto">
+                <!-- QR Code -->
+                <div class="bg-white p-6 rounded-3xl shadow-2xl qr-float">
+                    <img src="Call Me Out用户群.JPG" alt="Call Me Out 用户群二维码" class="w-48 h-48 mx-auto mb-4 rounded-xl object-cover bg-gray-100" id="qr-placeholder">
+                    <div class="text-center">
+                        <p class="text-gray-800 font-bold text-lg mb-1">微信扫码进群</p>
+                        <p class="text-gray-500 text-sm">Call Me Out 用户群</p>
+                    </div>
+                </div>
+                
+                <!-- Contact Info -->
+                <div class="text-left space-y-6">
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-indigo-600">
+                                <i data-lucide="message-circle" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-indigo-200">产品负责人</p>
+                                <p class="text-xl font-bold">何雨</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between bg-white/10 rounded-xl p-4">
+                            <span class="font-mono text-lg">E365369327</span>
+                            <button onclick="copyToClipboard('E365369327')" class="px-4 py-2 bg-white text-indigo-600 rounded-lg font-semibold text-sm hover:bg-indigo-50 transition-colors flex items-center gap-2">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                复制微信号
+                            </button>
+                        </div>
+                        <p class="text-sm text-indigo-200 mt-3 text-center">添加微信，备注"Call Me Out"</p>
+                    </div>
+                    
+                    <div class="flex items-center gap-4 text-sm text-indigo-200">
+                        <i data-lucide="info" class="w-5 h-5"></i>
+                        <span>二维码有效期至 2月11日，失效请添加上方微信</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-12 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="phone-call" class="w-6 h-6 text-indigo-500"></i>
+                    <span class="text-white font-bold text-xl">Call Me Out</span>
+                </div>
+                <div class="text-sm">
+                    © 2026 Call Me Out. 一个安全有效的社交逃离通道
+                </div>
+                <div class="flex gap-6">
+                    <a href="#" class="hover:text-white transition-colors">隐私政策</a>
+                    <a href="#" class="hover:text-white transition-colors">使用条款</a>
+                    <a href="#" class="hover:text-white transition-colors">联系我们</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 z-50">
+        <i data-lucide="check-circle" class="w-5 h-5 text-green-400"></i>
+        <span>已复制到剪贴板</span>
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+        
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-white/80', 'backdrop-blur-md', 'shadow-sm');
+            } else {
+                navbar.classList.remove('bg-white/80', 'backdrop-blur-md', 'shadow-sm');
+            }
+        });
+        
+        // Copy to clipboard function
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const toast = document.getElementById('toast');
+                toast.classList.remove('opacity-0', 'pointer-events-none');
+                toast.classList.add('opacity-100');
+                
+                setTimeout(() => {
+                    toast.classList.remove('opacity-100');
+                    toast.classList.add('opacity-0', 'pointer-events-none');
+                }, 2000);
+            });
+        }
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+                // Close mobile menu if open
+                document.getElementById('mobile-menu').classList.add('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
